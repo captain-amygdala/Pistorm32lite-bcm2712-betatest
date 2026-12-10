@@ -1,0 +1,29 @@
+/* Example PFS3AIO mountlist for an NVMe SSD on nvme.device Unit 0.
+ * Rename to DEVS:DOSDrivers/NVME0 and adjust HighCyl to match your SSD size!
+ *
+ * With Surfaces=1, BlocksPerTrack=1024, SectorSize=1024, each cylinder = 1 MiB.
+ * Example below: HighCyl = 122103 (~119 GiB / 128 GB SSD).
+ * For a 256 GB SSD, use ~244190; or partition normally with HDToolBox on nvme.device.
+ */
+FileSystem      = L:pfs3aio
+Device          = nvme.device
+Unit            = 0
+Flags           = 0
+Surfaces        = 1
+BlocksPerTrack  = 1024
+SectorSize      = 1024
+Reserved        = 2
+Interleave      = 0
+LowCyl          = 1
+HighCyl         = 122103
+Buffers         = 500
+BufMemType      = 0
+MaxTransfer     = 0x001FE000
+Mask            = 0x7FFFFFFE
+BootPri         = 0
+DosType         = 0x50465303
+StackSize       = 8192
+Priority        = 10
+GlobVec         = -1
+Mount           = 1
+Activate        = 1

@@ -1,0 +1,43 @@
+# =============================================================================
+# Example S:wpa_supplicant.conf for wifipi.device + WiFiCTL (AmigaOS / Emu68)
+# =============================================================================
+# Copy this file to S:wpa_supplicant.conf and edit your country code, SSID,
+# and WiFi password (PSK).
+#
+# IMPORTANT — Regulatory Country Code (country=XX):
+#   Always set your 2-letter ISO 3166-1 alpha-2 country code!
+#   wifipi.device reads this setting when bringing the WiFi radio online to
+#   configure legal 2.4 GHz and 5 GHz channels (including 5 GHz DFS / 80 MHz
+#   VHT channels and EU/JP 2.4 GHz channels 12-13).
+#   Common codes: DE (Germany), US (USA), GB (UK), AT (Austria), CH (Switzerland),
+#                 FR (France), NL (Netherlands), IT (Italy), ES (Spain),
+#                 SE (Sweden), PL (Poland), CA (Canada), AU (Australia), JP (Japan).
+#   If omitted, wifipi.device defaults to DE.
+#
+# To connect automatically at boot, add to S:User-Startup:
+#   C:WiFiCTL CONFIG S:wpa_supplicant.conf QUIET
+#   C:AddNetInterface DEVS:NetInterfaces/WIFIPI QUIET
+
+country=DE
+
+# Standard WPA / WPA2-PSK network (higher priority = preferred first)
+network={
+    ssid="MyWiFiNetwork"
+    psk="MySecretPassword"
+    priority=10
+}
+
+# Open (unencrypted) network example:
+# network={
+#     ssid="GuestWiFi"
+#     key_mgmt=NONE
+#     priority=5
+# }
+
+# Hidden SSID example:
+# network={
+#     ssid="HiddenNetwork"
+#     psk="Password123"
+#     scan_ssid=1
+#     priority=1
+# }

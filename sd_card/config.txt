@@ -1,0 +1,26 @@
+# =============================================================================
+# Emu68 Beta Test configuration for Raspberry Pi 5 / Compute Module 5 (BCM2712)
+# =============================================================================
+# Copy this file together with Emu68-pistorm5.gz, cmdline.txt, all *.dtb files,
+# and your kick.rom to the root of your FAT32 boot partition.
+
+arm_64bit=1
+kernel=Emu68-pistorm5.gz
+disable_splash=1
+boot_delay=0
+total_mem=2048
+
+# Place your legal Amiga Kickstart ROM (e.g. Kickstart 3.1 / 3.2.x, 512 KB)
+# on the FAT32 boot partition and name it kick.rom.
+# (Remove or comment out this line if you prefer to boot from physical ROMs.)
+initramfs kick.rom
+
+# Enable the external PCIe x1 slot (for NVMe SSDs on Pi 5 HATs / CM5 carriers)
+dtparam=pciex1
+
+# Optional: Enable PCIe Gen3 x1 (8.0 GT/s, up to ~560 MB/s with nvme.device).
+# Comment out this line if your PCIe HAT/adapter is only rated for Gen2.
+dtparam=pciex1_gen=3
+
+# Enable USB-C OTG port in host mode (for dwc2usb.device — USB Audio, hubs, HID)
+dtoverlay=dwc2,dr_mode=host

@@ -1,0 +1,3 @@
+device=DEVS:Networks/rp1eth.device
+unit=0
+configure=dhcp

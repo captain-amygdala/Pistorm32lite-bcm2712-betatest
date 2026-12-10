@@ -1,0 +1,275 @@
+# PiStorm32-lite — Raspberry Pi 5 / Compute Module 5 (BCM2712) Beta Test Package
+
+Welcome to the **PiStorm32-lite Raspberry Pi 5 / CM5 (BCM2712)** Beta Test Package!
+
+This repository contains all **live-hardware-verified** binaries and step-by-step instructions to run **Emu68** on a **Raspberry Pi 5** (C0 and D0 stepping) or **Compute Module 5 / CM5 Lite** with **PiStorm32-lite**, including:
+
+- **Emu68 BCM2712 Kernel** (`Emu68-pistorm5.gz`) with built-in PiStorm32-lite FPGA bitstream
+- **VideoCore VII HDMI RTG** (`VideoCore5.card 1.1` — supports Pi 5 C0, Pi 5 D0, and CM5)
+- **VideoCore VII 3D Acceleration** (`ogles3.library` + `ogles2.library` + `v3dglslc3` — OpenGL ES 3.1 / 2.0)
+- **Onboard Gigabit Ethernet** (`rp1eth.device 2.9` — up to ~945 Mbit/s with lwIP/netdev, ~140–270 Mbit/s with Roadshow SANA-II)
+- **Onboard Dual-Band WiFi** (`wifipi.device` + `WiFiCTL` + Broadcom/Cypress firmware — 2.4 GHz & 5 GHz)
+- **USB 3.0 / 2.0 Host** (`xhci.device 6.4` — onboard RP1 USB ports for Poseidon)
+- **USB-C OTG Host + Glitch-Free USB Audio** (`dwc2usb.device 0.12` — C3-paced split-transaction support for Poseidon)
+- **PCIe NVMe SSD** (`nvme.device 1.7` + `bcmpcie.library 2.6` + `openpci.library 45.13` + `gic400.library 1.10` + `nvmeadm` / `nvmeinfo`)
+- **Pi 5 / CM5 Thermal Fan Control** (`BCM2712Fan 1.0` — automatic PWM temperature ramp)
+
+> **Important:** This is a **beta test** release. Please back up your AmigaOS partitions before installing or upgrading!
+
+---
+
+## Package Contents
+
+```text
+Pistorm32lite-bcm2712-betatest/
+├── README.md                              This installation & user guide
+├── sd_card/                               Copy ALL files here to your FAT32 boot partition
+│   ├── Emu68-pistorm5.gz                  Emu68 BCM2712 kernel (built-in PiStorm32-lite firmware)
+│   ├── config.txt                         Ready-to-use Raspberry Pi 5 / CM5 boot configuration
+│   ├── cmdline.txt                        Default Emu68 kernel command line
+│   ├── bcm2712-rpi-5-b.dtb                Device Tree Blob — Pi 5 (C0 stepping)
+│   ├── bcm2712d0-rpi-5-b.dtb              Device Tree Blob — Pi 5 (D0 stepping)
+│   ├── bcm2712-rpi-cm5-cm5io.dtb          Device Tree Blob — CM5 (eMMC)
+│   └── bcm2712-rpi-cm5l-cm5io.dtb         Device Tree Blob — CM5 Lite (microSD)
+└── amiga/                                 AmigaOS 3.x drivers (mirrors your SYS: drawer layout)
+    ├── C/
+    │   ├── BCM2712Fan                     Automatic Pi 5 / CM5 active cooler PWM fan control
+    │   ├── WiFiCTL                        WiFi scanner & WPA/WPA2 connection manager
+    │   ├── nvmeadm                        NVMe drive info, SMART health & management tool
+    │   └── nvmeinfo                       Quick PCIe NVMe controller summary tool
+    ├── S/
+    │   └── wpa_supplicant.conf.example    Example WiFi config (copy to S:wpa_supplicant.conf)
+    ├── L/
+    │   └── pfs3aio                        PFS3 All-In-One 20.0 filesystem (for NVMe / large disks)
+    ├── Libs/
+    │   ├── Picasso96/
+    │   │   └── VideoCore5.card            RTG driver v1.1 for Pi 5 (C0/D0) & CM5 HDMI output
+    │   ├── bcmpcie.library                BCM2712 PCIe root complex library v2.6 (Gen2 & Gen3)
+    │   ├── gic400.library                 BCM2712 interrupt controller library v1.10
+    │   ├── openpci.library                OpenPCI compatibility wrapper v45.13
+    │   ├── ogles3.library                 OpenGL ES 3.1 / 2.0 library for VideoCore VII (V3D 7.1)
+    │   ├── ogles2.library                 Zero-overhead ogles2.library -> ogles3.library forwarder
+    │   └── v3dglslc3                      Native m68k GLSL shader compiler for V3D 7.1
+    └── Devs/
+        ├── Monitors/
+        │   ├── VideoCore5                 Picasso96 monitor driver
+        │   └── VideoCore5.info            Monitor icon & tooltypes
+        ├── DOSDrivers/
+        │   └── NVME0.example              Example PFS3AIO mountlist for NVMe SSD
+        ├── Firmware/                      Broadcom/Cypress WiFi firmware for wifipi.device
+        ├── NetInterfaces/
+        │   ├── RP1ETH                     Roadshow DHCP config for rp1eth.device
+        │   └── WIFIPI                     Roadshow DHCP config for wifipi.device
+        ├── Networks/
+        │   ├── rp1eth.device              Onboard RP1 Gigabit Ethernet driver v2.9
+        │   └── wifipi.device              Onboard WiFi driver (2.4 GHz & 5 GHz)
+        ├── USBHardware/
+        │   ├── xhci.device                RP1 USB 3.0 / 2.0 host driver v6.4 (Poseidon)
+        │   └── dwc2usb.device             USB-C OTG host driver v0.12 (Poseidon, USB Audio)
+        └── nvme.device                    NVMe SSD block driver v1.7
+```
+
+---
+
+## Step 1: Prepare the microSD Card (or CM5 eMMC)
+
+Unlike Raspberry Pi 3/4, the **Raspberry Pi 5 and CM5 boot directly from their onboard EEPROM** — legacy Pi 3/4 firmware files (`start4.elf`, `fixup4.dat`) are **not** needed.
+
+1. Format the **first partition** of your microSD card (or CM5 eMMC) as **FAT32** (256 MB – 1 GB is plenty).
+2. Copy **all files** from `sd_card/` directly into the root of that FAT32 partition:
+   - `Emu68-pistorm5.gz`
+   - `config.txt`
+   - `cmdline.txt`
+   - All four `bcm2712-*.dtb` files *(the Pi 5 / CM5 EEPROM automatically picks the exact DTB for your board and silicon revision)*
+3. Copy your legally owned Amiga Kickstart ROM (e.g. **Kickstart 3.1** or **3.2.x**, 512 KB) to the root of the FAT32 partition and name it **`kick.rom`**.
+   - *Want to boot from your Amiga's physical ROM chips instead?* Simply delete or comment out (`#`) the `initramfs kick.rom` line in `config.txt`.
+4. Your AmigaOS hard-disk partition (`0x76` / RDB) stays on the second partition of the SD card / eMMC as usual.
+
+---
+
+## Step 2: Install the AmigaOS 3.x Drivers
+
+Once your Amiga boots into Workbench, copy the files from `amiga/` into the matching drawers on your `SYS:` partition.
+
+### Quick Copy Table
+
+| From (`amiga/...`) | Copy To on AmigaOS | What It Does |
+| :--- | :--- | :--- |
+| `Libs/Picasso96/VideoCore5.card` | `LIBS:Picasso96/` | Pi 5 (C0/D0) & CM5 HDMI RTG graphics driver |
+| `Devs/Monitors/VideoCore5` (+ `.info`) | `DEVS:Monitors/` | Picasso96 monitor icon & driver |
+| `Libs/bcmpcie.library` | `LIBS:` | PCIe controller library (needed by NVMe) |
+| `Libs/gic400.library` | `LIBS:` | Interrupt controller library (needed by PCIe, USB, NVMe) |
+| `Libs/openpci.library` | `LIBS:` | OpenPCI compatibility library |
+| `Libs/ogles3.library` | `LIBS:` | VideoCore VII OpenGL ES 3.1 / 2.0 3D driver |
+| `Libs/ogles2.library` | `LIBS:` | `ogles2.library` forwarder for existing GLES2 apps |
+| `Libs/v3dglslc3` | `LIBS:` | GLSL shader compiler (remember `Protect LIBS:v3dglslc3 +e`!) |
+| `Devs/Networks/rp1eth.device` | `DEVS:Networks/` | Onboard Gigabit Ethernet driver |
+| `Devs/Networks/wifipi.device` | `DEVS:Networks/` | Onboard WiFi driver |
+| `Devs/NetInterfaces/RP1ETH`, `WIFIPI` | `DEVS:NetInterfaces/` | Roadshow DHCP interface configs |
+| `Devs/Firmware/*` | `DEVS:Firmware/` | WiFi chip firmware files |
+| `Devs/USBHardware/xhci.device` | `DEVS:USBHardware/` | Onboard USB 3.0 / 2.0 ports (Poseidon) |
+| `Devs/USBHardware/dwc2usb.device` | `DEVS:USBHardware/` | USB-C OTG port & USB Audio (Poseidon) |
+| `Devs/nvme.device` | `DEVS:` | PCIe NVMe SSD driver |
+| `L/pfs3aio` | `L:` | PFS3 All-In-One 20.0 filesystem |
+| `C/BCM2712Fan`, `WiFiCTL`, `nvmeadm`, `nvmeinfo` | `C:` | Utilities (remember `Protect C:<name> +e`!) |
+
+> **Tip:** If you copy the files from a PC/Mac onto FAT32 or via archive, make sure executable files in `C:` and `LIBS:v3dglslc3` have the AmigaOS execute (`+e`) flag set:
+> ```amiga
+> Protect C:WiFiCTL +e
+> Protect C:BCM2712Fan +e
+> Protect C:nvmeadm +e
+> Protect C:nvmeinfo +e
+> Protect LIBS:v3dglslc3 +e
+> ```
+
+---
+
+## Feature Setup Guides
+
+### 1. HDMI RTG Display (`VideoCore5.card 1.1`)
+
+- **Prerequisite:** **Picasso96** (P96) must be installed (`LIBS:Picasso96/rtg.library`, `emulation.library`, etc.).
+- Copy `VideoCore5.card` to `LIBS:Picasso96/` and both `VideoCore5` and `VideoCore5.info` to `DEVS:Monitors/`.
+- Reboot your Amiga, open **Prefs → ScreenMode**, and choose a `VideoCore5` resolution (e.g. `1920x1080` or `1280x720`, 32-bit BGRA).
+- **What's fixed in Beta v1.1:** Resolves the black-screen issue reported on **Pi 5 D0 stepping** and **CM5** boards by automatically detecting C0 vs. D0 HVS register layouts and scanning all three HVS display channels.
+
+---
+
+### 2. 3D Acceleration — OpenGL ES 3.1 / 2.0 (`ogles3.library` + `ogles2.library` + `v3dglslc3`)
+
+1. Copy `ogles3.library`, `ogles2.library`, and `v3dglslc3` into `LIBS:`.
+2. Set the execute bit on the shader compiler:
+   ```amiga
+   Protect LIBS:v3dglslc3 +e
+   ```
+3. Create a shader cache drawer on a fast partition (e.g. `Work:` or your NVMe SSD) and add the assign to `S:User-Startup`:
+   ```amiga
+   MakeDir Work:ogles3_cache
+   Assign OGLES3Cache: Work:ogles3_cache
+   ```
+4. **First launch:** The first time you start a 3D game/demo (such as *Quake III Arena*, *Doom 3*, or *glmark2*), `LIBS:v3dglslc3` compiles its GLSL shaders natively on the 68k CPU and caches them in `OGLES3Cache:`. Subsequent launches load instantly!
+5. **`ogles2.library` apps:** The included 624-byte `LIBS:ogles2.library` forwards directly to `ogles3.library` with zero overhead, so existing `ogles2` titles work out of the box.
+
+---
+
+### 3. Networking Overview — SANA-II & `netdev` (Unified Dual-Mode Drivers)
+
+Both **`rp1eth.device 2.9`** (Gigabit Ethernet) and **`wifipi.device 0.4.1`** (WiFi) are **unified dual-mode drivers** — a single binary automatically supports **both** AmigaOS networking ABIs with no separate builds required:
+
+| TCP/IP Stack | Driver Mode Used | Typical Throughput (`rp1eth.device`) | Notes |
+| :--- | :--- | :--- | :--- |
+| **Roadshow**, **AmiTCP**, **MiamiDX** | **SANA-II v2** (automatic) | ~140 Mbit/s TX / ~265 Mbit/s RX | Standard plug-and-play AmigaOS TCP/IP stacks |
+| **lwIP `bsdsocket.library`** (zero-copy) | **`netdev` v1** (automatic) | **~945 Mbit/s TX / ~940 Mbit/s RX** | Direct zero-copy ring API for full Gigabit line rate |
+
+Simply install `DEVS:Networks/rp1eth.device` and/or `DEVS:Networks/wifipi.device` once — the driver detects automatically whether your TCP/IP stack opens it via **SANA-II** or **`netdev`**.
+
+#### Wired Gigabit Ethernet (`rp1eth.device 2.9`)
+
+- Copy `Devs/Networks/rp1eth.device` to `DEVS:Networks/` and `Devs/NetInterfaces/RP1ETH` to `DEVS:NetInterfaces/`.
+- With **Roadshow**, DHCP starts automatically on reboot (or manually from the Shell via `AddNetInterface DEVS:NetInterfaces/RP1ETH`).
+- With **lwIP (`bsdsocket.library`)**, point your lwIP interface config to `DEVS:Networks/rp1eth.device` Unit `0` — `netdev` zero-copy mode engages automatically.
+- **What's fixed in Beta v2.9:** Eliminates the Gigabit TX stall under sustained load and maintains zero dropped packets in both SANA-II and `netdev` modes.
+
+---
+
+### 4. Onboard WiFi (`wifipi.device 0.4.1` + `WiFiCTL` + `wpa_supplicant.conf`)
+
+1. Copy the WiFi files to your AmigaOS partition:
+   - `Devs/Networks/wifipi.device` → `DEVS:Networks/`
+   - `Devs/NetInterfaces/WIFIPI` → `DEVS:NetInterfaces/`
+   - All files in `Devs/Firmware/` → `DEVS:Firmware/`
+   - `C/WiFiCTL` → `C:` *(run `Protect C:WiFiCTL +e`)*
+2. Copy `S/wpa_supplicant.conf.example` to **`S:wpa_supplicant.conf`** and edit it for your region and router.
+
+#### Configuring `S:wpa_supplicant.conf` & Country Code (`country=`)
+
+```ini
+country=DE
+
+network={
+    ssid="MyWiFiNetwork"
+    psk="MySecretPassword"
+    priority=10
+}
+```
+
+- **`country=XX` (Important!):** Set this to your **2-letter ISO 3166-1 alpha-2 country code** (for example `DE`, `US`, `GB`, `AT`, `CH`, `FR`, `NL`, `IT`, `ES`, `SE`, `PL`, `CA`, `AU`, `JP`).
+  - `wifipi.device` reads `country=` from `S:wpa_supplicant.conf` when initializing the WiFi chip to load the matching Broadcom/Cypress regulatory domain (CLM).
+  - **Why this matters:** Using the correct country code unlocks your region's legal **5 GHz channels** (including DFS channels 52–64 and 100–140), **80 MHz VHT** channel widths for maximum speed, and **2.4 GHz channels 12–13** (used in Europe and Japan). If your router broadcasts on a 5 GHz DFS channel or channel 12/13 and `country=` is wrong, your network may not appear in scans or may only connect on slow 2.4 GHz.
+  - If `country=` is omitted, `wifipi.device` defaults to `DE`.
+- **Supported `network={ ... }` options:**
+  - `ssid="..."` — Your WiFi network name (required)
+  - `psk="..."` — Your WPA / WPA2 passphrase
+  - `priority=10` — Higher number is tried first when multiple `network={}` blocks are listed
+  - `key_mgmt=NONE` — Use instead of `psk` for open (unencrypted) networks
+  - `scan_ssid=1` — Enable probing for hidden SSIDs
+  - `disabled=1` — Temporarily skip a network block without deleting it
+
+#### Testing & Auto-Connect at Boot
+
+- Test from the AmigaOS Shell:
+  ```amiga
+  WiFiCTL SCAN
+  WiFiCTL CONFIG S:wpa_supplicant.conf
+  WiFiCTL STATUS
+  ```
+- To connect automatically on every boot, add this to `S:User-Startup`:
+  ```amiga
+  If Exists C:WiFiCTL
+    C:WiFiCTL CONFIG S:wpa_supplicant.conf QUIET
+    C:AddNetInterface DEVS:NetInterfaces/WIFIPI QUIET
+  EndIf
+  ```
+
+---
+
+### 5. USB 3.0 & USB-C OTG (`xhci.device` & `dwc2usb.device`)
+
+- **Prerequisite:** **Poseidon** USB stack (e.g. Poseidon 4.5).
+- Make sure `LIBS:gic400.library` is installed!
+- Copy both `xhci.device` and `dwc2usb.device` to `DEVS:USBHardware/`.
+- Open **Prefs → Trident**:
+  - Add `DEVS:USBHardware/xhci.device` (Unit 0) for the onboard **USB 3.0 / 2.0 Type-A ports**.
+  - Add `DEVS:USBHardware/dwc2usb.device` (Unit 0) for the **USB-C OTG port** (great for USB Audio DACs/headsets, hubs, HID keyboards/mice, USB flash drives, and USB Ethernet).
+- **USB Audio Hub Recommendation:**
+  - `dwc2usb.device 0.12` includes hardware-paced split transactions for **glitch-free 48 kHz stereo USB Audio** even under heavy simultaneous USB traffic.
+  - **Recommended USB hubs:** VIA Labs (`VL817` / `2109:2817`) and Terminus (`FE1.1s`) hubs work cleanly.
+  - **Avoid:** **Genesys Logic `GL850G` / `05E3:0610`** hubs have a known hardware Transaction Translator bug that causes audio clicks/distortion with isochronous USB audio on all DWC2 hosts.
+
+---
+
+### 6. PCIe NVMe SSD (`nvme.device 1.7` + `bcmpcie.library 2.6`)
+
+- Make sure `LIBS:bcmpcie.library`, `LIBS:gic400.library`, `LIBS:openpci.library`, `DEVS:nvme.device`, and `L:pfs3aio` are copied.
+- Check that your NVMe drive is detected from the Shell:
+  ```amiga
+  nvmeinfo
+  nvmeadm units
+  nvmeadm smart
+  ```
+- Partition your SSD using **HDToolBox** (set `SCSI_DEVICE_NAME=nvme.device` in HDToolBox's icon tooltypes), **or** copy `Devs/DOSDrivers/NVME0.example` to `DEVS:DOSDrivers/NVME0`, adjust `HighCyl` to match your SSD size, and format with PFS3AIO.
+- **PCIe Gen2 vs. Gen3:** `config.txt` enables Gen3 (`dtparam=pciex1_gen=3`) by default. If your PCIe HAT or cable is unstable at Gen3, simply comment out `dtparam=pciex1_gen=3` in `config.txt` to run at Gen2.
+
+---
+
+### 7. Active Cooler Fan Control (`BCM2712Fan`)
+
+- If you use the official **Raspberry Pi 5 Active Cooler** (or any 4-pin PWM fan connected to the Pi 5 / CM5 fan header), copy `C/BCM2712Fan` to `C:` and add to `S:User-Startup`:
+  ```amiga
+  If Exists C:BCM2712Fan
+    Run >NIL: C:BCM2712Fan
+  EndIf
+  ```
+- Running `BCM2712Fan` in a Shell prints the live SoC temperature and current PWM duty cycle (default automatic ramp: 35%–100% between 45 °C and 72 °C).
+
+---
+
+## Troubleshooting & Reporting Feedback
+
+- **Black screen on HDMI:** Make sure you copied **all four** `bcm2712-*.dtb` files to the FAT32 boot partition and installed **`VideoCore5.card 1.1`** (check with `Version FULL LIBS:Picasso96/VideoCore5.card`).
+- **PCIe / USB / NVMe not starting:** Verify `LIBS:gic400.library` and `LIBS:bcmpcie.library` are installed in `LIBS:`.
+- **3D shaders fail to compile:** Check `T:ogles3.log`, confirm `Protect LIBS:v3dglslc3 +e` was run, and confirm `OGLES3Cache:` points to an existing writable drawer.
+- **Reporting bugs:** Please open a GitHub issue with:
+  1. Your board (**Pi 5 C0**, **Pi 5 D0**, **CM5**, or **CM5 Lite**)
+  2. Your Amiga model and Kickstart / AmigaOS version
+  3. Output of `Version FULL` for the affected driver and any log files (e.g. `T:ogles3.log`)
