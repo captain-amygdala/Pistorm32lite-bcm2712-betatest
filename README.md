@@ -32,7 +32,9 @@ Pistorm32lite-bcm2712-betatest/
 │   ├── bcm2712-rpi-5-b.dtb                Device Tree Blob — Pi 5 (C0 stepping)
 │   ├── bcm2712d0-rpi-5-b.dtb              Device Tree Blob — Pi 5 (D0 stepping)
 │   ├── bcm2712-rpi-cm5-cm5io.dtb          Device Tree Blob — CM5 (eMMC)
-│   └── bcm2712-rpi-cm5l-cm5io.dtb         Device Tree Blob — CM5 Lite (microSD)
+│   ├── bcm2712-rpi-cm5l-cm5io.dtb         Device Tree Blob — CM5 Lite (microSD)
+│   └── overlays/
+│       └── vc5-hdmi.dtbo                  Optional HDMI0 resolution override overlay (EDID override)
 └── amiga/                                 AmigaOS 3.x drivers (mirrors your SYS: drawer layout)
     ├── C/
     │   ├── BCM2712Fan                     Automatic Pi 5 / CM5 active cooler PWM fan control
@@ -134,6 +136,21 @@ Once your Amiga boots into Workbench, copy the files from `amiga/` into the matc
 - Copy `VideoCore5.card` to `LIBS:Picasso96/` and both `VideoCore5` and `VideoCore5.info` to `DEVS:Monitors/`.
 - Reboot your Amiga, open **Prefs → ScreenMode**, and choose a `VideoCore5` resolution (e.g. `1920x1080` or `1280x720`, 32-bit BGRA).
 - **What's fixed in Beta v1.1:** Resolves the black-screen issue reported on **Pi 5 D0 stepping** and **CM5** boards by automatically detecting C0 vs. D0 HVS register layouts and scanning all three HVS display channels.
+
+#### Optional: Overriding Physical HDMI0 Resolution (`dtoverlay=vc5-hdmi`)
+
+On Raspberry Pi 5 / CM5, legacy `config.txt` HDMI options (`hdmi_group`, `hdmi_mode`, `hdmi_force_hotplug`) are ignored by the Pi 5 EEPROM bootloader. By default, Emu68 uses the native resolution reported by your monitor's EDID on **HDMI0**.
+
+If your monitor/TV/capture card reports an unwanted EDID mode (e.g. 4K@30 or a quirky aspect ratio) or you want to force a specific physical HDMI0 resolution, make sure `overlays/vc5-hdmi.dtbo` is copied to your FAT32 boot partition and add one line to `config.txt`:
+
+```ini
+dtoverlay=vc5-hdmi,width=1280,height=720,refresh=60
+```
+
+- `VideoCore5.card` automatically detects the active physical HDMI0 resolution and scales all Picasso96 modes onto it (just like Pi 4 RTG — no Amiga-side changes required).
+- **Supported & live-verified HDMI0 modes:**
+  `640x480@60`, `800x600@60`, `1024x768@60`, `1280x720@50`, `1280x720@60`, `1280x1024@60`, `1440x900@60`, `1600x900@60`, `1680x1050@60`, `1920x1080@50`, `1920x1080@60`, `1920x1200@60`.
+- *Note:* If you force a small physical HDMI0 output like `640x480` or `800x600`, make sure your Picasso96 Workbench ScreenMode is at most 2× larger (e.g. `640x480` or `800x600` instead of `1920x1080`), as the BCM2712 HVS hardware scaler supports up to 2× downscaling.
 
 ---
 
