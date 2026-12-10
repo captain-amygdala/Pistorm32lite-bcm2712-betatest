@@ -16,6 +16,8 @@ This repository contains all **live-hardware-verified** binaries and step-by-ste
 
 > **Important:** This is a **beta test** release. Please back up your AmigaOS partitions before installing or upgrading!
 
+> **Required — Pi 5 / CM5 Bootloader EEPROM >= 2025-01:** Brand-new Pi 5 and CM5 boards often ship with an older factory bootloader EEPROM (e.g. September 2024) that lacks the **RP1 PIO firmware** required by the PiStorm32-lite split-bus driver. If your EEPROM is too old, Emu68 will display a large red **`!! PI 5 / CM5 EEPROM TOO OLD !!`** banner on the splash screen and halt. Update the EEPROM once using **Raspberry Pi Imager** (*Choose OS → Misc utility images → Bootloader (Pi 5 family) → SD Card Boot*) or under Raspberry Pi OS / Ubuntu with `sudo rpi-eeprom-update -a && sudo reboot`.
+
 ---
 
 ## Package Contents
