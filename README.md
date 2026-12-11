@@ -36,6 +36,9 @@ Pistorm32lite-bcm2712-betatest/
 │   └── overlays/
 │       └── vc5-hdmi.dtbo                  Optional HDMI0 resolution override overlay (EDID override)
 └── amiga/                                 AmigaOS 3.x drivers (mirrors your SYS: drawer layout)
+    ├── Tools/
+    │   ├── VC5Diag                        HDMI/DVI & Picasso96 diagnostic tool (double-click or Shell)
+    │   └── VC5Diag.info                   Workbench icon for VC5Diag
     ├── C/
     │   ├── BCM2712Fan                     Automatic Pi 5 / CM5 active cooler PWM fan control
     │   ├── WiFiCTL                        WiFi scanner & WPA/WPA2 connection manager
@@ -116,13 +119,15 @@ Once your Amiga boots into Workbench, copy the files from `amiga/` into the matc
 | `Devs/nvme.device` | `DEVS:` | PCIe NVMe SSD driver |
 | `L/pfs3aio` | `L:` | PFS3 All-In-One 20.0 filesystem |
 | `C/BCM2712Fan`, `WiFiCTL`, `nvmeadm`, `nvmeinfo` | `C:` | Utilities (remember `Protect C:<name> +e`!) |
+| `Tools/VC5Diag` (+ `.info`) | `SYS:Tools/` | HDMI/DVI & Picasso96 diagnostic tool (double-click from Workbench!) |
 
-> **Tip:** If you copy the files from a PC/Mac onto FAT32 or via archive, make sure executable files in `C:` and `LIBS:v3dglslc3` have the AmigaOS execute (`+e`) flag set:
+> **Tip:** If you copy the files from a PC/Mac onto FAT32 or via archive, make sure executable files in `C:`, `SYS:Tools/VC5Diag`, and `LIBS:v3dglslc3` have the AmigaOS execute (`+e`) flag set:
 > ```amiga
 > Protect C:WiFiCTL +e
 > Protect C:BCM2712Fan +e
 > Protect C:nvmeadm +e
 > Protect C:nvmeinfo +e
+> Protect SYS:Tools/VC5Diag +e
 > Protect LIBS:v3dglslc3 +e
 > ```
 
@@ -295,19 +300,25 @@ network={
 
 ## Troubleshooting & Reporting Feedback
 
+- **HDMI / DVI or Picasso96 issues? Run `VC5Diag` first!**
+  - Double-click **`SYS:Tools/VC5Diag`** on Workbench (or run `SYS:Tools/VC5Diag >RAM:vc5diag.txt` from a Shell to save a support report).
+  - It checks your Pi 5/CM5 silicon stepping, HDMI0 & HDMI1 Hot-Plug Detect (flags if plugged into HDMI1!), live monitor EDID over DDC, active resolution/Hz/HDMI-vs-DVI signal, `vc5-hdmi` overlay, `VideoCore5.card`, `VideoCore5.info` `BOARDTYPE`, `ENVARC:Sys/screenmode.prefs`, and active Workbench mode — and prints plain-English fix instructions.
 - **Black screen on HDMI:** Make sure you copied **all four** `bcm2712-*.dtb` files to the FAT32 boot partition and installed **`VideoCore5.card 1.1`** (check with `Version FULL LIBS:Picasso96/VideoCore5.card`).
 - **PCIe / USB / NVMe not starting:** Verify `LIBS:gic400.library` and `LIBS:bcmpcie.library` are installed in `LIBS:`.
 - **3D shaders fail to compile:** Check `T:ogles3.log`, confirm `Protect LIBS:v3dglslc3 +e` was run, and confirm `OGLES3Cache:` points to an existing writable drawer.
 - **Reporting bugs:** Please open a GitHub issue with:
   1. Your board (**Pi 5 C0**, **Pi 5 D0**, **CM5**, or **CM5 Lite**)
   2. Your Amiga model and Kickstart / AmigaOS version
-  3. Output of `Version FULL` for the affected driver and any log files (e.g. `T:ogles3.log`)
+  3. Output of `SYS:Tools/VC5Diag >RAM:vc5diag.txt` (for display issues) or `Version FULL` for the affected driver
 
 ---
 
 ## Changelog
 
-- **2026-12-11 — `vc5-hdmi.dtbo` DVI Mode, 50 Hz & HD-Ready Support**
+- **2026-12-11 (`v0.2.1-beta`) — `VC5Diag 1.0` HDMI & Picasso96 Diagnostic Tool**
+  - Added beginner-friendly **`Tools/VC5Diag`** + **`VC5Diag.info`** Workbench icon (double-click or Shell).
+  - Checks HPD on HDMI0 & HDMI1, live monitor EDID over BCM2712 DDC I2C, active output resolution/Hz/HDMI-vs-DVI, `vc5-hdmi` overlay, `VideoCore5.card`, `VideoCore5.info` ToolTypes, `ENVARC:Sys/screenmode.prefs`, and active Workbench screen with plain-English fix hints.
+- **2026-12-11 (`v0.2.0-beta`) — `vc5-hdmi.dtbo` DVI Mode, 50 Hz & HD-Ready Support**
   - Added pure **DVI mode** (`dvi=1`) to `dtoverlay=vc5-hdmi` (works both with custom modes and standalone on EDID resolutions).
   - Expanded HDMI0/DVI boot modeset to **26 live-verified modes** (all 13 resolutions in both **50 Hz** and **60 Hz**, including HD-Ready `1360x768`, `1366x768`, `1280x800`, and `1280x1024`).
   - Supports forcing HDMI0 output even when HPD/EDID is missing at boot (HDMI switches / adapters).
