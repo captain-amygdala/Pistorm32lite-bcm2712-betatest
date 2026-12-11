@@ -144,15 +144,22 @@ On Raspberry Pi 5 / CM5, legacy `config.txt` HDMI options (`hdmi_group`, `hdmi_m
 If your monitor/TV/capture card reports an unwanted EDID mode (e.g. 4K@30 or a quirky aspect ratio) or you want to force a specific physical HDMI0 resolution, make sure `overlays/vc5-hdmi.dtbo` is copied to your FAT32 boot partition and add one line to `config.txt`:
 
 ```ini
+# Force 1280x720@60 (HDMI):
 dtoverlay=vc5-hdmi,width=1280,height=720,refresh=60
+
+# Force 1280x1024@50 in pure DVI mode (for DVI monitors / HDMI-to-DVI adapters):
+dtoverlay=vc5-hdmi,width=1280,height=1024,refresh=50,dvi=1
+
+# Keep monitor's EDID resolution, but force pure DVI mode (no HDMI InfoFrames/audio packets):
+dtoverlay=vc5-hdmi,dvi=1
 ```
 
 - `VideoCore5.card` automatically detects the active physical HDMI0 resolution and scales all Picasso96 modes onto it (just like Pi 4 RTG — no Amiga-side changes required).
-- **Supported & live-verified HDMI0 modes (all 13 resolutions in both 50 Hz & 60 Hz = 26 modes):**
+- **Works even without HPD / EDID (cheap HDMI switches):** When `width` and `height` are set, Emu68 brings up the BCM2712 HDMI0 PHY, CSC, PixelValve, and HVS Channel 0 from scratch even if the monitor/switch did not assert HPD at boot (Pi 5 replacement for `hdmi_force_hotplug=1`).
+- **Supported & live-verified HDMI0/DVI modes (all 13 resolutions in both 50 Hz & 60 Hz = 26 modes):**
   - **4:3 / 5:4:** `640x480@50/60`, `800x600@50/60`, `1024x768@50/60`, `1280x1024@50/60`
   - **HD-Ready / 16:9:** `1280x720@50/60`, `1360x768@50/60`, `1366x768@50/60`, `1600x900@50/60`, `1920x1080@50/60`
   - **16:10:** `1280x800@50/60`, `1440x900@50/60`, `1680x1050@50/60`, `1920x1200@50/60`
-  - *(Example for PAL-smooth 50 Hz on a 5:4 or HD-Ready screen: `dtoverlay=vc5-hdmi,width=1280,height=1024,refresh=50` or `dtoverlay=vc5-hdmi,width=1366,height=768,refresh=50`)*
 - *Note:* If you force a small physical HDMI0 output like `640x480` or `800x600`, make sure your Picasso96 Workbench ScreenMode is at most 2× larger (e.g. `640x480` or `800x600` instead of `1920x1080`), as the BCM2712 HVS hardware scaler supports up to 2× downscaling.
 
 ---
@@ -295,3 +302,18 @@ network={
   1. Your board (**Pi 5 C0**, **Pi 5 D0**, **CM5**, or **CM5 Lite**)
   2. Your Amiga model and Kickstart / AmigaOS version
   3. Output of `Version FULL` for the affected driver and any log files (e.g. `T:ogles3.log`)
+
+---
+
+## Changelog
+
+- **2026-12-11 — `vc5-hdmi.dtbo` DVI Mode, 50 Hz & HD-Ready Support**
+  - Added pure **DVI mode** (`dvi=1`) to `dtoverlay=vc5-hdmi` (works both with custom modes and standalone on EDID resolutions).
+  - Expanded HDMI0/DVI boot modeset to **26 live-verified modes** (all 13 resolutions in both **50 Hz** and **60 Hz**, including HD-Ready `1360x768`, `1366x768`, `1280x800`, and `1280x1024`).
+  - Supports forcing HDMI0 output even when HPD/EDID is missing at boot (HDMI switches / adapters).
+- **2026-12-10 — `vc5-hdmi.dtbo` Initial Release & EEPROM Warning**
+  - Added `overlays/vc5-hdmi.dtbo` and baremetal BCM2712 HDMI0 boot modeset (C0 & D0); `VideoCore5.card` HVS scaler unchanged.
+  - Added large red on-screen warning banner on the Emu68 splash screen if the Pi 5 / CM5 bootloader EEPROM is too old (`< 2025-01`, missing RP1 PIO firmware).
+  - Replaced stale kernel in `sd_card/Emu68-pistorm5.gz` with verified release build (restores full 2.4 GHz clock boost, splash screen, and SD boot stability).
+- **2026-12-09 — Initial Beta Test Package**
+  - First complete Pi 5 (C0/D0) & CM5 / CM5 Lite package: Emu68 kernel, `VideoCore5.card 1.1`, `ogles3.library` / `ogles2.library` / `v3dglslc3`, `rp1eth.device 2.9` (SANA-II + `netdev`), `wifipi.device 0.4.1`, `xhci.device 6.4`, `dwc2usb.device 0.12`, `nvme.device 1.7`, and `BCM2712Fan 1.0`.
