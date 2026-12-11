@@ -148,8 +148,11 @@ dtoverlay=vc5-hdmi,width=1280,height=720,refresh=60
 ```
 
 - `VideoCore5.card` automatically detects the active physical HDMI0 resolution and scales all Picasso96 modes onto it (just like Pi 4 RTG — no Amiga-side changes required).
-- **Supported & live-verified HDMI0 modes:**
-  `640x480@60`, `800x600@60`, `1024x768@60`, `1280x720@50`, `1280x720@60`, `1280x1024@60`, `1440x900@60`, `1600x900@60`, `1680x1050@60`, `1920x1080@50`, `1920x1080@60`, `1920x1200@60`.
+- **Supported & live-verified HDMI0 modes (all 13 resolutions in both 50 Hz & 60 Hz = 26 modes):**
+  - **4:3 / 5:4:** `640x480@50/60`, `800x600@50/60`, `1024x768@50/60`, `1280x1024@50/60`
+  - **HD-Ready / 16:9:** `1280x720@50/60`, `1360x768@50/60`, `1366x768@50/60`, `1600x900@50/60`, `1920x1080@50/60`
+  - **16:10:** `1280x800@50/60`, `1440x900@50/60`, `1680x1050@50/60`, `1920x1200@50/60`
+  - *(Example for PAL-smooth 50 Hz on a 5:4 or HD-Ready screen: `dtoverlay=vc5-hdmi,width=1280,height=1024,refresh=50` or `dtoverlay=vc5-hdmi,width=1366,height=768,refresh=50`)*
 - *Note:* If you force a small physical HDMI0 output like `640x480` or `800x600`, make sure your Picasso96 Workbench ScreenMode is at most 2× larger (e.g. `640x480` or `800x600` instead of `1920x1080`), as the BCM2712 HVS hardware scaler supports up to 2× downscaling.
 
 ---
