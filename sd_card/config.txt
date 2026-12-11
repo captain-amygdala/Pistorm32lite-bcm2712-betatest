@@ -2,7 +2,7 @@
 # Emu68 Beta Test configuration for Raspberry Pi 5 / Compute Module 5 (BCM2712)
 # =============================================================================
 # Copy this file together with Emu68-pistorm5.gz, cmdline.txt, all *.dtb files,
-# and your kick.rom to the root of your FAT32 boot partition.
+# the overlays/ folder, and your kick.rom to the root of your FAT32 boot partition.
 
 arm_64bit=1
 kernel=Emu68-pistorm5.gz
@@ -24,3 +24,25 @@ dtparam=pciex1_gen=3
 
 # Enable USB-C OTG port in host mode (for dwc2usb.device — USB Audio, hubs, HID)
 dtoverlay=dwc2,dr_mode=host
+
+# =============================================================================
+# Optional: Force Physical HDMI0 Resolution & DVI Mode (requires overlays/vc5-hdmi.dtbo)
+# =============================================================================
+# By default, Emu68 uses your monitor's native EDID resolution on HDMI0.
+# Uncomment ONE of the lines below to override EDID, force output on HDMI
+# switches without HPD, select 50 Hz PAL-smooth output, or enable pure DVI mode.
+# Supported resolutions (all in 50 Hz & 60 Hz):
+#   640x480, 800x600, 1024x768, 1280x720, 1280x800, 1280x1024,
+#   1360x768, 1366x768, 1440x900, 1600x900, 1680x1050, 1920x1080, 1920x1200
+#
+# Example 1: Force 720p @ 60 Hz (HDMI — great for 4K TVs or HDMI switches)
+#dtoverlay=vc5-hdmi,width=1280,height=720,refresh=60
+#
+# Example 2: Force 1280x1024 @ 50 Hz in pure DVI mode (5:4 / HDMI-to-DVI monitors)
+#dtoverlay=vc5-hdmi,width=1280,height=1024,refresh=50,dvi=1
+#
+# Example 3: Force HD-Ready 1366x768 @ 50 Hz (PAL-smooth on HD-Ready TVs/panels)
+#dtoverlay=vc5-hdmi,width=1366,height=768,refresh=50
+#
+# Example 4: Keep monitor's EDID resolution, but force pure DVI mode
+#dtoverlay=vc5-hdmi,dvi=1
