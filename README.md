@@ -50,7 +50,7 @@ Pistorm32lite-bcm2712-betatest/
     │   └── pfs3aio                        PFS3 All-In-One 20.0 filesystem (for NVMe / large disks)
     ├── Libs/
     │   ├── Picasso96/
-    │   │   └── VideoCore5.card            RTG driver v1.1 for Pi 5 (C0/D0) & CM5 HDMI output
+    │   │   └── VideoCore5.card            RTG driver v1.2 for Pi 5 (C0/D0) & CM5 (P96 2.x & 3.x)
     │   ├── bcmpcie.library                BCM2712 PCIe root complex library v2.6 (Gen2 & Gen3)
     │   ├── gic400.library                 BCM2712 interrupt controller library v1.10
     │   ├── openpci.library                OpenPCI compatibility wrapper v45.13
@@ -59,8 +59,7 @@ Pistorm32lite-bcm2712-betatest/
     │   └── v3dglslc3                      Native m68k GLSL shader compiler for V3D 7.1
     └── Devs/
         ├── Monitors/
-        │   ├── VideoCore5                 Picasso96 monitor driver
-        │   └── VideoCore5.info            Monitor icon & tooltypes
+        │   └── VideoCore5.info            Monitor icon & tooltypes (copy your P96 monitor stub as VideoCore5)
         ├── DOSDrivers/
         │   └── NVME0.example              Example PFS3AIO mountlist for NVMe SSD
         ├── Firmware/                      Broadcom/Cypress WiFi firmware for wifipi.device
@@ -73,6 +72,7 @@ Pistorm32lite-bcm2712-betatest/
         ├── USBHardware/
         │   ├── xhci.device                RP1 USB 3.0 / 2.0 host driver v6.4 (Poseidon)
         │   └── dwc2usb.device             USB-C OTG host driver v0.12 (Poseidon, USB Audio)
+        ├── Picasso96Settings.p96v2.example Pre-configured P96 2.x modes (1080p/720p/1280x1024)
         └── nvme.device                    NVMe SSD block driver v1.7
 ```
 
@@ -135,12 +135,36 @@ Once your Amiga boots into Workbench, copy the files from `amiga/` into the matc
 
 ## Feature Setup Guides
 
-### 1. HDMI RTG Display (`VideoCore5.card 1.1`)
+### 1. HDMI RTG Display (`VideoCore5.card 1.2` — Picasso96 2.x & 3.x)
 
-- **Prerequisite:** **Picasso96** (P96) must be installed (`LIBS:Picasso96/rtg.library`, `emulation.library`, etc.).
-- Copy `VideoCore5.card` to `LIBS:Picasso96/` and both `VideoCore5` and `VideoCore5.info` to `DEVS:Monitors/`.
+- **Prerequisite:** **Picasso96** (either **P96 3.x** from iComp or the free **P96 2.0** from Aminet) must be installed (`LIBS:Picasso96/rtg.library`, `emulation.library`, etc.).
+- Copy `amiga/Libs/Picasso96/VideoCore5.card` to `LIBS:Picasso96/` and `amiga/Devs/Monitors/VideoCore5.info` to `DEVS:Monitors/`.
+- Create the monitor executable by copying any existing P96 monitor file from **your own** P96 installation:
+  ```amiga
+  Copy DEVS:Monitors/Picasso96 DEVS:Monitors/VideoCore5
+  ; (or Copy DEVS:Monitors/uaegfx DEVS:Monitors/VideoCore5  — or PicassoIV / VideoCore)
+  ```
 - Reboot your Amiga, open **Prefs → ScreenMode**, and choose a `VideoCore5` resolution (e.g. `1920x1080` or `1280x720`, 32-bit BGRA).
-- **What's fixed in Beta v1.1:** Resolves the black-screen issue reported on **Pi 5 D0 stepping** and **CM5** boards by automatically detecting C0 vs. D0 HVS register layouts and scanning all three HVS display channels.
+
+#### Using Free Picasso96 2.x (Aminet `driver/video/Picasso96.lha`)
+
+`VideoCore5.card 1.2` automatically detects **Picasso96 2.x** (`rtg.library v40.x`) and switches to legacy `uaegfx` BoardID compatibility — no special ToolTypes required!
+
+1. Install **Picasso96 2.0** from Aminet (`driver/video/Picasso96.lha`).
+2. Copy `amiga/Libs/Picasso96/VideoCore5.card` → `LIBS:Picasso96/` and `amiga/Devs/Monitors/VideoCore5.info` → `DEVS:Monitors/`.
+3. Copy your P96 2.x monitor file to `DEVS:Monitors/VideoCore5`:
+   ```amiga
+   Copy DEVS:Monitors/Picasso96 DEVS:Monitors/VideoCore5
+   ; (or Copy DEVS:Monitors/uaegfx DEVS:Monitors/VideoCore5)
+   ```
+   *(Do **not** mix a P96 3.x monitor file with P96 2.x!)*
+4. **Screen modes (ready-made, no `Picasso96Mode` needed):**
+   - Copy `amiga/Devs/Picasso96Settings.p96v2.example` → `DEVS:Picasso96Settings` *(pre-configured with `1920x1080`, `1280x1024`, `1280x720`, etc. attached to `uaegfx`)*.
+   - *(Or if you keep your own `DEVS:Picasso96Settings`, run `AttachSettings uaegfx` from the Picasso96 2.0 archive.)*
+5. **For Full HD (`1920x1080`) on P96 2.x:**
+   - Download **`Picasso96FixV2.lha`** from Aminet (`util/boot/Picasso96FixV2.lha`), copy `Picasso96FixV2` to `C:` (`Protect C:Picasso96FixV2 +e`), and add `C:Picasso96FixV2` to `S:Startup-Sequence` right after loading monitors (or in `S:User-Startup`).
+6. Reboot, open **Prefs → ScreenMode**, pick your resolution (e.g. `1920x1080` or `1280x1024`, 24/32-bit), and click **Save**.
+7. *Troubleshooting:* Double-click **`SYS:Tools/VC5Diag`** on Workbench — it checks P96 2.x/3.x, monitor stub, `VideoCore5.card`, and HDMI/EDID automatically.
 
 #### Optional: Overriding Physical HDMI0 Resolution (`dtoverlay=vc5-hdmi`)
 
@@ -315,6 +339,11 @@ network={
 
 ## Changelog
 
+- **2026-12-12 (`v0.2.2-beta`) — Automatic Picasso96 2.x (Aminet) Support & `VC5Diag 1.1`**
+  - Updated **`VideoCore5.card 1.2`**: automatically detects Picasso96 2.x (`rtg.library < v42`) and switches to `BT_uaegfx` / `S3ViRGE` compatibility (live-verified on Aminet P96 2.0 `rtg.library 40.3945` up to `1920x1080` with `Picasso96FixV2`); P96 3.x (`v42+`) remains 100% unchanged (`BT_PiStorm`).
+  - Removed commercial iComp P96 3.x monitor binary (`amiga/Devs/Monitors/VideoCore5`) — users copy their own P96 2.x/3.x monitor stub alongside `VideoCore5.info`.
+  - Added pre-configured `amiga/Devs/Picasso96Settings.p96v2.example` (1080p/720p/1280x1024 ready for P96 2.x).
+  - Updated **`VC5Diag 1.1`**: detects P96 2.x vs. 3.x, flags mismatched P96 3.x monitor stubs on P96 2.x, and handles HDMI splitter `HPD=0` cleanly.
 - **2026-12-11 (`v0.2.1-beta`) — `VC5Diag 1.0` HDMI & Picasso96 Diagnostic Tool**
   - Added beginner-friendly **`Tools/VC5Diag`** + **`VC5Diag.info`** Workbench icon (double-click or Shell).
   - Checks HPD on HDMI0 & HDMI1, live monitor EDID over BCM2712 DDC I2C, active output resolution/Hz/HDMI-vs-DVI, `vc5-hdmi` overlay, `VideoCore5.card`, `VideoCore5.info` ToolTypes, `ENVARC:Sys/screenmode.prefs`, and active Workbench screen with plain-English fix hints.
