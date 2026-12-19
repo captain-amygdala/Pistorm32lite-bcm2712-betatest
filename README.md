@@ -361,6 +361,11 @@ network={
 
 ## Changelog
 
+- **2026-12-19 (`v0.2.4-beta`) — Stability Hotfix (Upstream Emu68 #381 Heap-Corruption Fix & Stock Upstream JIT)**
+  - Updated **`sd_card/Emu68-pistorm5.gz`**:
+    - Merged upstream `michalsc/Emu68` `1_1_wip` through `422a50b` — fixes [michalsc/Emu68#381](https://github.com/michalsc/Emu68/issues/381) (translation buffer overflow / silent TLSF heap corruption with chained exits).
+    - Reverted custom non-upstream indirect `RTS`/`JSR`/`JMP` chaining & Cortex-A76 flag tweaks from `v0.2.3-beta` to restore 100% stock upstream JIT stability.
+    - Retains the inverted ACT LED polarity fix (`brcm-emmc-bcm2712.device` + `ps_housekeeper`) and zero-mailbox undervoltage/thermal ACT LED blink alerts.
 - **2026-12-19 (`v0.2.3-beta`) — Power/Thermal ACT LED Alerts, Inverted ACT LED Fix, `Pi5Diag 1.2` & Upstream JIT Optimizations**
   - Updated **`sd_card/Emu68-pistorm5.gz`**:
     - Fixed reversed ACT/HDD LED polarity in `brcm-emmc-bcm2712.device` (now OFF when idle, ON during SD activity).
