@@ -361,7 +361,7 @@ network={
 
 ## Changelog
 
-- **2026-12-19 — Power/Thermal ACT LED Alerts, ACT LED Polarity Fix, `Pi5Diag 1.2` & Upstream JIT Optimizations**
+- **2026-12-19 (`v0.2.3-beta`) — Power/Thermal ACT LED Alerts, Inverted ACT LED Fix, `Pi5Diag 1.2` & Upstream JIT Optimizations**
   - Updated **`sd_card/Emu68-pistorm5.gz`**:
     - Fixed reversed ACT/HDD LED polarity in `brcm-emmc-bcm2712.device` (now OFF when idle, ON during SD activity).
     - Added zero-mailbox throttle monitor in `ps_housekeeper` with live ACT LED alert patterns (**10 Hz fast strobe** for undervoltage throttling, **double-blink** for thermal throttling ≥ 80 °C).
