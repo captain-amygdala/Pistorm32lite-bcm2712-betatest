@@ -18,6 +18,15 @@ This repository contains all **live-hardware-verified** binaries and step-by-ste
 
 > **Required — Pi 5 / CM5 Bootloader EEPROM >= 2025-01:** Brand-new Pi 5 and CM5 boards often ship with an older factory bootloader EEPROM (e.g. September 2024) that lacks the **RP1 PIO firmware** required by the PiStorm32-lite split-bus driver. If your EEPROM is too old, Emu68 will display a large red **`!! PI 5 / CM5 EEPROM TOO OLD !!`** banner on the splash screen and halt. Update the EEPROM once using **Raspberry Pi Imager** (*Choose OS → Misc utility images → Bootloader (Pi 5 family) → SD Card Boot*) or under Raspberry Pi OS / Ubuntu with `sudo rpi-eeprom-update -a && sudo reboot`.
 
+> **CRITICAL — Power Supply & Cooling (Read This First!):**
+> A Raspberry Pi 5 / CM5 (BCM2712 + RP1) draws much higher current spikes than a Pi 3/4 — and **hot silicon draws up to 40–50% more current** due to thermal leakage. **Always use proper cooling (heatsink / active cooler) AND a strong, low-resistance 5V power supply!**
+> - Do **not** rely on what a PSU label or multimeter says *at the PSU* — voltage drops across the power cable, Amiga mainboard traces, and edge connector under load (Ohm's law!). Check the **actual voltage arriving at the Pi 5 / CM5 PMIC** directly under AmigaOS using **`C:Pi5Diag`**.
+> - **Sudden black HDMI screen & only the 5V LED on the CM4-to-CM5 adapter board stays lit?** That means the **CM5 has shut itself down due to undervoltage (DA9091 PMIC UVLO protection)** — this is a power supply / voltage-drop issue, **not** an HDMI driver bug!
+> - **Built-in ACT LED Warning Blink Codes** (visible even if the screen goes black):
+>   - **Off when idle, lit on SD access:** Normal operation
+>   - **Fast 10 Hz strobe (wild rapid blinking):** **Undervoltage throttling active** — 5V rail at the Pi 5 / CM5 is sagging under load!
+>   - **Double-blink every second (2× short flash, pause):** **Thermal throttling active** (≥ 80 °C) — improve cooling!
+
 ---
 
 ## Package Contents
@@ -41,6 +50,7 @@ Pistorm32lite-bcm2712-betatest/
     │   └── VC5Diag.info                   Workbench icon for VC5Diag
     ├── C/
     │   ├── BCM2712Fan                     Automatic Pi 5 / CM5 active cooler PWM fan control
+    │   ├── Pi5Diag                        Live PMIC voltage/current (EXT5V/HDMI_V), throttle & HDMI register tool
     │   ├── WiFiCTL                        WiFi scanner & WPA/WPA2 connection manager
     │   ├── nvmeadm                        NVMe drive info, SMART health & management tool
     │   └── nvmeinfo                       Quick PCIe NVMe controller summary tool
@@ -324,6 +334,18 @@ network={
 
 ## Troubleshooting & Reporting Feedback
 
+- **Sudden HDMI blackout / random freezes / hangs on boot? Check Power & Cooling first (`C:Pi5Diag`)!**
+  - **Only the 5V LED on the CM4 adapter board (where the CM5 is plugged in) is lit, and HDMI is black:** The CM5's onboard **DA9091 PMIC** has **disabled/shut down the CM5 due to undervoltage (UVLO)**. Because of voltage drop across power cables, Amiga mainboard traces, and the edge connector, the voltage arriving at the CM5 under load can be much lower than at the PSU — and running the CM5 hot without proper cooling increases current draw by up to 40–50%, accelerating brownouts.
+  - **Watch the green ACT LED** (built-in Emu68 hardware monitor, zero overhead):
+    - **Normal:** OFF when idle, ON during SD card reads/writes.
+    - **Wild 10 Hz rapid strobe:** Active **undervoltage throttling** — improve your 5V power supply / power path to the Amiga & PiStorm32-lite.
+    - **Double-blink (2× short flash per second):** Active **thermal throttling** (≥ 80 °C) — add/improve heatsink or active cooler.
+  - **Run `C:Pi5Diag`** from an AmigaOS Shell to inspect the **live DA9091 PMIC ADC** (`EXT5V_V`, `HDMI_V`, `VDD_CORE_A`), temperature, clocks, and sticky throttle flags:
+    ```amiga
+    Pi5Diag                               ; Quick health, EXT5V_V/HDMI_V & throttle check
+    Pi5Diag DUMP PMIC >DH0:pi5diag.txt    ; Full 26-channel PMIC ADC + HVS/PV0/HDMI0 register dump
+    Run >NIL: Pi5Diag WATCH LOG=DH0:pi5.log ; Background watcher — flushes full dump to disk on any throttle event
+    ```
 - **HDMI / DVI or Picasso96 issues? Run `VC5Diag` first!**
   - Double-click **`SYS:Tools/VC5Diag`** on Workbench (or run `SYS:Tools/VC5Diag >RAM:vc5diag.txt` from a Shell to save a support report).
   - It checks your Pi 5/CM5 silicon stepping, HDMI0 & HDMI1 Hot-Plug Detect (flags if plugged into HDMI1!), live monitor EDID over DDC, active resolution/Hz/HDMI-vs-DVI signal, `vc5-hdmi` overlay, `VideoCore5.card`, `VideoCore5.info` `BOARDTYPE`, `ENVARC:Sys/screenmode.prefs`, and active Workbench mode — and prints plain-English fix instructions.
@@ -339,6 +361,12 @@ network={
 
 ## Changelog
 
+- **2026-12-19 — Power/Thermal ACT LED Alerts, ACT LED Polarity Fix, `Pi5Diag 1.2` & Upstream JIT Optimizations**
+  - Updated **`sd_card/Emu68-pistorm5.gz`**:
+    - Fixed reversed ACT/HDD LED polarity in `brcm-emmc-bcm2712.device` (now OFF when idle, ON during SD activity).
+    - Added zero-mailbox throttle monitor in `ps_housekeeper` with live ACT LED alert patterns (**10 Hz fast strobe** for undervoltage throttling, **double-blink** for thermal throttling ≥ 80 °C).
+    - Merged upstream `michalsc/Emu68` `1_1_wip` (PR #372/#373 JIT exit chaining, correctness fixes) plus BCM2712 Cortex-A76 tuning & indirect `RTS`/`JSR`/`JMP` chaining.
+  - Added **`amiga/C/Pi5Diag`** (v1.2): reads live DA9091 PMIC ADC (`EXT5V_V`, `HDMI_V`, `VDD_CORE_A`, all 26 channels), clocks, temperature, throttle flags, and dumps HVS/PixelValve0/HDMI0/PHY registers (`WATCH LOG=...` supported).
 - **2026-12-12 (`v0.2.2-beta`) — Automatic Picasso96 2.x (Aminet) Support & `VC5Diag 1.1`**
   - Updated **`VideoCore5.card 1.2`**: automatically detects Picasso96 2.x (`rtg.library < v42`) and switches to `BT_uaegfx` / `S3ViRGE` compatibility (live-verified on Aminet P96 2.0 `rtg.library 40.3945` up to `1920x1080` with `Picasso96FixV2`); P96 3.x (`v42+`) remains 100% unchanged (`BT_PiStorm`).
   - Removed commercial iComp P96 3.x monitor binary (`amiga/Devs/Monitors/VideoCore5`) — users copy their own P96 2.x/3.x monitor stub alongside `VideoCore5.info`.
