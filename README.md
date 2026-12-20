@@ -361,6 +361,13 @@ network={
 
 ## Changelog
 
+- **2026-12-20 (`v0.2.5-beta`) — `ColdReboot()` & Keyboard Reset (`Ctrl+LAmiga+RAmiga`) Reliability Fixes**
+  - Updated **`sd_card/Emu68-pistorm5.gz`**:
+    - Fixed software **`ColdReboot()`** and hardware **Keyboard Reset (`Ctrl+LAmiga+RAmiga`)** hangs on Pi 5 / CM5:
+      - Masks & clears all peripheral **GIC-400 SPIs** (NVMe, RP1ETH, xHCI, DWC2, SDIO2) and clears `INT64` on both reset paths so stale device IRQs cannot storm Kickstart before `gic400.library` reloads.
+      - Enforces a 100 ms minimum `/RESET` hold, waits for `/KBRESET` HIGH + 150 ms settle, and runs a fresh Split-Bus (`PIO0` + `DMAC CH2` + FPGA) resync after every reset.
+      - Flushes the M68k JIT cache (`JIT_EPOCH` + I-cache) and exits `JITLoop` cleanly on M68k `RESET`.
+      - Skips redundant VPU mailbox `init_display()` on `RESET` on BCM2712 to avoid conflicts with active `VideoCore5` HVS display lists.
 - **2026-12-19 (`v0.2.4-beta`) — Stability Hotfix (Upstream Emu68 #381 Heap-Corruption Fix & Stock Upstream JIT)**
   - Updated **`sd_card/Emu68-pistorm5.gz`**:
     - Merged upstream `michalsc/Emu68` `1_1_wip` through `422a50b` — fixes [michalsc/Emu68#381](https://github.com/michalsc/Emu68/issues/381) (translation buffer overflow / silent TLSF heap corruption with chained exits).
