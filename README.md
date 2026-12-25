@@ -43,6 +43,7 @@ Pistorm32lite-bcm2712-betatest/
 │   ├── bcm2712-rpi-cm5-cm5io.dtb          Device Tree Blob — CM5 (eMMC)
 │   ├── bcm2712-rpi-cm5l-cm5io.dtb         Device Tree Blob — CM5 Lite (microSD)
 │   └── overlays/
+│       ├── emu68.dtbo                     Optional Emu68 overlay (e.g. `dtoverlay=emu68,ppc_enable` for PowerPC JIT)
 │       └── vc5-hdmi.dtbo                  Optional HDMI0 resolution override overlay (EDID override)
 └── amiga/                                 AmigaOS 3.x drivers (mirrors your SYS: drawer layout)
     ├── Tools/
@@ -361,6 +362,12 @@ network={
 
 ## Changelog
 
+- **2026-12-25 (`v0.2.6-beta`) — Upstream `1_1_wip` Rebase, WiFi Warm-Reboot Fix & Optional PowerPC JIT**
+  - Updated **`sd_card/Emu68-pistorm5.gz`**:
+    - Rebased cleanly onto latest upstream `michalsc/Emu68` `1_1_wip` (`01876a6`), including the new 32-bit `address_space.h` allocator while preserving 100% binary compatibility with all existing BCM2712 AmigaOS drivers.
+    - **Fixed WiFi (`wifipi.device` / `WiFiCTL`) failing after Amiga warm reboot (`Ctrl+LAmiga+RAmiga` / `ColdReboot()`):** Emu68 now power-cycles CYW43455 `WL_ON` (BCM2712 GIO bank 0 bit 28) during the existing 100 ms `/RESET` hold on both reset paths, eliminating `SDHCI_CMD_TIMEOUT (0x00018000)` after warm reboots with zero added boot delay.
+    - **Experimental PowerPC JIT support (Core 3):** Wakes Cortex-A76 CPU 3 via `PSCI_CPU_ON` when `/emu68/enable-ppc` is enabled (`dtoverlay=emu68,ppc_enable` in `config.txt`), exposing Emu68's built-in `powerpc.library` (~2,300 DMIPS Dhrystone 2.1 on CM5 @ 2.4 GHz).
+  - Added **`sd_card/overlays/emu68.dtbo`** and optional commented `dtoverlay=emu68,ppc_enable` entry in **`sd_card/config.txt`**.
 - **2026-12-20 (`v0.2.5-beta`) — `ColdReboot()` & Keyboard Reset (`Ctrl+LAmiga+RAmiga`) Reliability Fixes**
   - Updated **`sd_card/Emu68-pistorm5.gz`**:
     - Fixed software **`ColdReboot()`** and hardware **Keyboard Reset (`Ctrl+LAmiga+RAmiga`)** hangs on Pi 5 / CM5:

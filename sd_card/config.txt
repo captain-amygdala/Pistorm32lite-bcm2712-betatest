@@ -46,3 +46,10 @@ dtoverlay=dwc2,dr_mode=host
 #
 # Example 4: Keep monitor's EDID resolution, but force pure DVI mode
 #dtoverlay=vc5-hdmi,dvi=1
+
+# =============================================================================
+# Optional: Experimental Emu68 PowerPC JIT (Core 3 + built-in powerpc.library)
+# =============================================================================
+# Uncomment the line below to enable Emu68's parallel PowerPC JIT on ARM Core 3
+# (requires overlays/emu68.dtbo; exposes WarpOS-compatible powerpc.library).
+#dtoverlay=emu68,ppc_enable
