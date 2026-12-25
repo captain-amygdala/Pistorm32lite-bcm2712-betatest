@@ -68,11 +68,12 @@ Pistorm32lite-bcm2712-betatest/
     │   ├── ogles3.library                 OpenGL ES 3.1 / 2.0 library for VideoCore VII (V3D 7.1)
     │   ├── ogles2.library                 Zero-overhead ogles2.library -> ogles3.library forwarder
     │   └── v3dglslc3                      Native m68k GLSL shader compiler for V3D 7.1
+    ├── Storage/
+    │   └── DOSDrivers/
+    │       └── NVME0.example              Example PFS3AIO mountlist for NVMe SSD (inactive until copied to DEVS:DOSDrivers/NVME0)
     └── Devs/
         ├── Monitors/
         │   └── VideoCore5.info            Monitor icon & tooltypes (copy your P96 monitor stub as VideoCore5)
-        ├── DOSDrivers/
-        │   └── NVME0.example              Example PFS3AIO mountlist for NVMe SSD
         ├── Firmware/                      Broadcom/Cypress WiFi firmware for wifipi.device
         ├── NetInterfaces/
         │   ├── RP1ETH                     Roadshow DHCP config for rp1eth.device
@@ -316,7 +317,7 @@ network={
   nvmeadm units
   nvmeadm smart
   ```
-- Partition your SSD using **HDToolBox** (set `SCSI_DEVICE_NAME=nvme.device` in HDToolBox's icon tooltypes), **or** copy `Devs/DOSDrivers/NVME0.example` to `DEVS:DOSDrivers/NVME0`, adjust `HighCyl` to match your SSD size, and format with PFS3AIO.
+- Partition your SSD using **HDToolBox** (set `SCSI_DEVICE_NAME=nvme.device` in HDToolBox's icon tooltypes), **or** copy `Storage/DOSDrivers/NVME0.example` to `DEVS:DOSDrivers/NVME0`, adjust `HighCyl` to match your SSD size, and format with PFS3AIO.
 - **PCIe Gen2 vs. Gen3:** `config.txt` enables Gen3 (`dtparam=pciex1_gen=3`) by default. If your PCIe HAT or cable is unstable at Gen3, simply comment out `dtparam=pciex1_gen=3` in `config.txt` to run at Gen2.
 
 ---
@@ -368,6 +369,7 @@ network={
     - **Fixed WiFi (`wifipi.device` / `WiFiCTL`) failing after Amiga warm reboot (`Ctrl+LAmiga+RAmiga` / `ColdReboot()`):** Emu68 now power-cycles CYW43455 `WL_ON` (BCM2712 GIO bank 0 bit 28) during the existing 100 ms `/RESET` hold on both reset paths, eliminating `SDHCI_CMD_TIMEOUT (0x00018000)` after warm reboots with zero added boot delay.
     - **Experimental PowerPC JIT support (Core 3):** Wakes Cortex-A76 CPU 3 via `PSCI_CPU_ON` when `/emu68/enable-ppc` is enabled (`dtoverlay=emu68,ppc_enable` in `config.txt`), exposing Emu68's built-in `powerpc.library` (~2,300 DMIPS Dhrystone 2.1 on CM5 @ 2.4 GHz).
   - Added **`sd_card/overlays/emu68.dtbo`** and optional commented `dtoverlay=emu68,ppc_enable` entry in **`sd_card/config.txt`**.
+  - Moved **`amiga/Devs/DOSDrivers/NVME0.example`** → **`amiga/Storage/DOSDrivers/NVME0.example`** so extracting the Amiga archive directly to `SYS:` no longer triggers AmigaOS `Mount DEVS:DOSDrivers/~(#?.info)` PFS3 errors on systems without a formatted NVMe SSD.
 - **2026-12-20 (`v0.2.5-beta`) — `ColdReboot()` & Keyboard Reset (`Ctrl+LAmiga+RAmiga`) Reliability Fixes**
   - Updated **`sd_card/Emu68-pistorm5.gz`**:
     - Fixed software **`ColdReboot()`** and hardware **Keyboard Reset (`Ctrl+LAmiga+RAmiga`)** hangs on Pi 5 / CM5:
