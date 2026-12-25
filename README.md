@@ -371,6 +371,12 @@ network={
 
 ## Changelog
 
+- **2026-12-25 (`v0.2.7-beta`) — PowerPC Warm-Reboot Fix, Chained PPC JIT (+10%), Verified `VC_MEM` Fix & Splash Text Fix**
+  - Updated **`sd_card/Emu68-pistorm5.gz`** (`git:5c2f082`, based on latest upstream `michalsc/Emu68` `1_1_wip` `d757d92`):
+    - **Fixed PowerPC JIT (`dtoverlay=emu68,ppc_enable`) warm-reboot hangs & green screens** on `Ctrl+LAmiga+RAmiga`, `ColdReboot()`, and AmigaOS 3.2 / CaffeineOS `LoadModule` boot reboots: Emu68 now cleanly pauses CPU 3 via `PPCState::INT.RESET`, masks ARM IRQs while resetting the Amiga & Split-Bus, increments `JIT_EPOCH`, and restarts the PPC kernel cleanly at `0xfff00100` (live-verified across consecutive warm reboots with `C:DhryPPC` `VERIFY: PASS`).
+    - **Upstream Chained PPC JIT & PPC updates (`d757d92`):** Includes Michal's new chained PowerPC JIT (**~2,550 DMIPS** Dhrystone 2.1 on CM5 @ 2.4 GHz, +10.6% over `v0.2.6-beta`), `lswx`/`stswx` instructions, and merged BCM2712 upstream PRs (#391, #392, #393).
+    - **Verified `VC_MEM` / `1920×1200` fix cleanly baked into release binary:** Confirmed `vc4-mem` at `0x3C000000..0x3CFFFFFF` and Split-Bus DMA at `0x3D000000`, strictly below Pi 5 / CM5 `VC_MEM` (`0x3DB00000+`). (An older build had accidentally remained in `v0.2.6-beta`'s `Emu68-pistorm5.gz`.)
+    - **Fixed boot-splash version string wrap-around glitch:** Removed the `[cpu:seconds]` timestamp prefix from the splash screen version line so it aligns cleanly in the bottom-right corner without wrapping onto the bottom-left.
 - **2026-12-25 (`v0.2.6-beta`) — Upstream `1_1_wip` Rebase, WiFi Warm-Reboot Fix, 1920×1200/4K Fix, `mailbox.resource` & PowerPC JIT**
   - Updated **`sd_card/Emu68-pistorm5.gz`**:
     - Rebased cleanly onto latest upstream `michalsc/Emu68` `1_1_wip` (`01876a6`), including the new 32-bit `address_space.h` allocator while preserving 100% binary compatibility with all existing BCM2712 AmigaOS drivers.
