@@ -18,10 +18,15 @@ This repository contains all **live-hardware-verified** binaries and step-by-ste
 
 > **Required — Pi 5 / CM5 Bootloader EEPROM >= 2025-01:** Brand-new Pi 5 and CM5 boards often ship with an older factory bootloader EEPROM (e.g. September 2024) that lacks the **RP1 PIO firmware** required by the PiStorm32-lite split-bus driver. If your EEPROM is too old, Emu68 will display a large red **`!! PI 5 / CM5 EEPROM TOO OLD !!`** banner on the splash screen and halt. Update the EEPROM once using **Raspberry Pi Imager** (*Choose OS → Misc utility images → Bootloader (Pi 5 family) → SD Card Boot*) or under Raspberry Pi OS / Ubuntu with `sudo rpi-eeprom-update -a && sudo reboot`.
 
-> **CRITICAL — Power Supply & Cooling (Read This First!):**
-> A Raspberry Pi 5 / CM5 (BCM2712 + RP1) draws much higher current spikes than a Pi 3/4 — and **hot silicon draws up to 40–50% more current** due to thermal leakage. **Always use proper cooling (heatsink / active cooler) AND a strong, low-resistance 5V power supply!**
-> - Do **not** rely on what a PSU label or multimeter says *at the PSU* — voltage drops across the power cable, Amiga mainboard traces, and edge connector under load (Ohm's law!). Check the **actual voltage arriving at the Pi 5 / CM5 PMIC** directly under AmigaOS using **`C:Pi5Diag`**.
-> - **Sudden black HDMI screen & only the 5V LED on the CM4-to-CM5 adapter board stays lit?** That means the **CM5 has shut itself down due to undervoltage (DA9091 PMIC UVLO protection)** — this is a power supply / voltage-drop issue, **not** an HDMI driver bug!
+> [!CAUTION]
+> **POWER SUPPLY (PSU) & COOLING ARE ESSENTIAL — READ THIS FIRST!**
+>
+> A **strong, low-resistance Amiga power supply** and **proper cooling** are **mandatory** for Pi 5 / CM5 (BCM2712 + RP1). A Pi 5 / CM5 draws much higher current spikes than a Pi 3/4 — and **hot silicon draws up to 40–50% more current** due to thermal leakage. **Weak PSUs or high-resistance power cables are the #1 cause of boot failures and mysterious crashes!**
+> - **Typical weak-PSU symptoms (often mistaken for software/HDMI bugs):**
+>   - Amiga RGB shows **green → yellow screen and dies** on cold boot — or boots only when the HDMI monitor is turned off at power-on.
+>   - **Sudden black HDMI screen** while **only the 5V LED on the CM4-to-CM5 adapter board stays lit** → the **CM5 has shut itself down due to undervoltage (DA9091 PMIC UVLO protection)**.
+>   - Random freezes, unstable HDMI, or USB/NVMe dropouts under load.
+> - **Do not trust a PSU label or a multimeter measured *at the PSU*:** Voltage drops across the power cable, power switch, Amiga mainboard traces, and edge connector under load (Ohm's law!). Always check the **actual voltage arriving at the Pi 5 / CM5 PMIC** directly under AmigaOS using **`C:Pi5Diag`** (`EXT5V_V`).
 > - **Built-in ACT LED Warning Blink Codes** (visible even if the screen goes black):
 >   - **Off when idle, lit on SD access:** Normal operation
 >   - **Fast 10 Hz strobe (wild rapid blinking):** **Undervoltage throttling active** — 5V rail at the Pi 5 / CM5 is sagging under load!
