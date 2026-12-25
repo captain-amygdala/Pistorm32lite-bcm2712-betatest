@@ -51,6 +51,7 @@ Pistorm32lite-bcm2712-betatest/
     │   └── VC5Diag.info                   Workbench icon for VC5Diag
     ├── C/
     │   ├── BCM2712Fan                     Automatic Pi 5 / CM5 active cooler PWM fan control
+    │   ├── DhryPPC                        Dhrystone 2.1 benchmark: 68k JIT (Core 0) vs. PowerPC JIT (Core 3)
     │   ├── Pi5Diag                        Live PMIC voltage/current (EXT5V/HDMI_V), throttle & HDMI register tool
     │   ├── WiFiCTL                        WiFi scanner & WPA/WPA2 connection manager
     │   ├── nvmeadm                        NVMe drive info, SMART health & management tool
@@ -130,7 +131,7 @@ Once your Amiga boots into Workbench, copy the files from `amiga/` into the matc
 | `Devs/USBHardware/dwc2usb.device` | `DEVS:USBHardware/` | USB-C OTG port & USB Audio (Poseidon) |
 | `Devs/nvme.device` | `DEVS:` | PCIe NVMe SSD driver |
 | `L/pfs3aio` | `L:` | PFS3 All-In-One 20.0 filesystem |
-| `C/BCM2712Fan`, `WiFiCTL`, `nvmeadm`, `nvmeinfo` | `C:` | Utilities (remember `Protect C:<name> +e`!) |
+| `C/BCM2712Fan`, `DhryPPC`, `WiFiCTL`, `nvmeadm`, `nvmeinfo` | `C:` | Utilities (remember `Protect C:<name> +e`!) |
 | `Tools/VC5Diag` (+ `.info`) | `SYS:Tools/` | HDMI/DVI & Picasso96 diagnostic tool (double-click from Workbench!) |
 
 > **Tip:** If you copy the files from a PC/Mac onto FAT32 or via archive, make sure executable files in `C:`, `SYS:Tools/VC5Diag`, and `LIBS:v3dglslc3` have the AmigaOS execute (`+e`) flag set:
@@ -368,7 +369,8 @@ network={
     - Rebased cleanly onto latest upstream `michalsc/Emu68` `1_1_wip` (`01876a6`), including the new 32-bit `address_space.h` allocator while preserving 100% binary compatibility with all existing BCM2712 AmigaOS drivers.
     - **Fixed WiFi (`wifipi.device` / `WiFiCTL`) failing after Amiga warm reboot (`Ctrl+LAmiga+RAmiga` / `ColdReboot()`):** Emu68 now power-cycles CYW43455 `WL_ON` (BCM2712 GIO bank 0 bit 28) during the existing 100 ms `/RESET` hold on both reset paths, eliminating `SDHCI_CMD_TIMEOUT (0x00018000)` after warm reboots with zero added boot delay.
     - **Experimental PowerPC JIT support (Core 3):** Wakes Cortex-A76 CPU 3 via `PSCI_CPU_ON` when `/emu68/enable-ppc` is enabled (`dtoverlay=emu68,ppc_enable` in `config.txt`), exposing Emu68's built-in `powerpc.library` (~2,300 DMIPS Dhrystone 2.1 on CM5 @ 2.4 GHz).
-  - Added **`sd_card/overlays/emu68.dtbo`** and optional commented `dtoverlay=emu68,ppc_enable` entry in **`sd_card/config.txt`**.
+  - Added **`sd_card/overlays/emu68.dtbo`** and optional commented `dtoverlay=emu68,ppc_enable` entry in **`sd_card/config.txt`** (`powerpc.library 17.15` is built directly into the Emu68 ROM — no separate file in `LIBS:` needed).
+  - Added **`amiga/C/DhryPPC`** — Dhrystone 2.1 benchmark comparing 68k JIT (Core 0) vs. PowerPC JIT (Core 3) with identical state verification (run `Protect C:DhryPPC +e` then `DhryPPC`).
   - Moved **`amiga/Devs/DOSDrivers/NVME0.example`** → **`amiga/Storage/DOSDrivers/NVME0.example`** so extracting the Amiga archive directly to `SYS:` no longer triggers AmigaOS `Mount DEVS:DOSDrivers/~(#?.info)` PFS3 errors on systems without a formatted NVMe SSD.
 - **2026-12-20 (`v0.2.5-beta`) — `ColdReboot()` & Keyboard Reset (`Ctrl+LAmiga+RAmiga`) Reliability Fixes**
   - Updated **`sd_card/Emu68-pistorm5.gz`**:
