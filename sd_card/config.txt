@@ -48,6 +48,13 @@ dtoverlay=dwc2,dr_mode=host
 #dtoverlay=vc5-hdmi,dvi=1
 
 # =============================================================================
+# Optional: RTG VRAM size for Picasso96 (requires overlays/videocore.dtbo)
+# =============================================================================
+# Default is 16 MB. Uncomment to increase RTG VRAM (e.g. 64 MB for tear-free
+# triple buffering at 1920x1080 32-bit; up to 128-256 MB is safe on Pi 5 / CM5).
+#dtoverlay=videocore,mem=64
+
+# =============================================================================
 # Optional: Experimental Emu68 PowerPC JIT (Core 3 + built-in powerpc.library)
 # =============================================================================
 # Uncomment the line below to enable Emu68's parallel PowerPC JIT on ARM Core 3

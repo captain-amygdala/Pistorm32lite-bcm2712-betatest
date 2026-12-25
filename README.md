@@ -50,7 +50,8 @@ Pistorm32lite-bcm2712-betatest/
 │   ├── bcm2712-rpi-cm5l-cm5io.dtb         Device Tree Blob — CM5 Lite (microSD)
 │   └── overlays/
 │       ├── emu68.dtbo                     Optional Emu68 overlay (e.g. `dtoverlay=emu68,ppc_enable` for PowerPC JIT)
-│       └── vc5-hdmi.dtbo                  Optional HDMI0 resolution override overlay (EDID override)
+│       ├── vc5-hdmi.dtbo                  Optional HDMI0 resolution override overlay (EDID override)
+│       └── videocore.dtbo                 Optional RTG VRAM size overlay (e.g. `dtoverlay=videocore,mem=64`)
 └── amiga/                                 AmigaOS 3.x drivers (mirrors your SYS: drawer layout)
     ├── Tools/
     │   ├── VC5Diag                        HDMI/DVI & Picasso96 diagnostic tool (double-click or Shell)
@@ -377,6 +378,7 @@ network={
     - **Enabled stock `mailbox.resource 1.1` in ROM:** Exposes `/emu68/bcm2712-mbox` (`0xF4013880`) via `/aliases/mailbox` so AmigaOS tools requiring `mailbox.resource` work out-of-the-box on Pi 5 / CM5.
     - **Fixed WiFi (`wifipi.device` / `WiFiCTL`) failing after Amiga warm reboot (`Ctrl+LAmiga+RAmiga` / `ColdReboot()`):** Emu68 now power-cycles CYW43455 `WL_ON` (BCM2712 GIO bank 0 bit 28) during the existing 100 ms `/RESET` hold on both reset paths, eliminating `SDHCI_CMD_TIMEOUT (0x00018000)` after warm reboots with zero added boot delay.
     - **Experimental PowerPC JIT support (Core 3):** Wakes Cortex-A76 CPU 3 via `PSCI_CPU_ON` when `/emu68/enable-ppc` is enabled (`dtoverlay=emu68,ppc_enable` in `config.txt`), exposing Emu68's built-in `powerpc.library 17.15` (~2,300 DMIPS Dhrystone 2.1 on CM5 @ 2.4 GHz).
+  - Added **`sd_card/overlays/videocore.dtbo`** and commented `#dtoverlay=videocore,mem=64` example in **`sd_card/config.txt`** (enables >16 MB RTG VRAM for 1080p 32-bit triple buffering; up to 128–256 MB safe).
   - Added **`sd_card/overlays/emu68.dtbo`** and optional commented `dtoverlay=emu68,ppc_enable` entry in **`sd_card/config.txt`** (`powerpc.library 17.15` is built directly into the Emu68 ROM — no separate file in `LIBS:` needed).
   - Added **`amiga/C/DhryPPC`** — Dhrystone 2.1 benchmark comparing 68k JIT (Core 0) vs. PowerPC JIT (Core 3) with identical state verification (run `Protect C:DhryPPC +e` then `DhryPPC`).
   - Moved **`amiga/Devs/DOSDrivers/NVME0.example`** → **`amiga/Storage/DOSDrivers/NVME0.example`** so extracting the Amiga archive directly to `SYS:` no longer triggers AmigaOS `Mount DEVS:DOSDrivers/~(#?.info)` PFS3 errors on systems without a formatted NVMe SSD.
