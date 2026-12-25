@@ -364,11 +364,13 @@ network={
 
 ## Changelog
 
-- **2026-12-25 (`v0.2.6-beta`) — Upstream `1_1_wip` Rebase, WiFi Warm-Reboot Fix & Optional PowerPC JIT**
+- **2026-12-25 (`v0.2.6-beta`) — Upstream `1_1_wip` Rebase, WiFi Warm-Reboot Fix, 1920×1200/4K Fix, `mailbox.resource` & PowerPC JIT**
   - Updated **`sd_card/Emu68-pistorm5.gz`**:
     - Rebased cleanly onto latest upstream `michalsc/Emu68` `1_1_wip` (`01876a6`), including the new 32-bit `address_space.h` allocator while preserving 100% binary compatibility with all existing BCM2712 AmigaOS drivers.
+    - **Fixed VPU lockup / boot hangs on `1920×1200`, `2560×1440`, and `4K` monitors:** Caps the VPU boot-splash framebuffer to `1280×720` whenever display resolution exceeds `1920×1080` (preventing VPU heap overflow on `ALLOCATE_BUFFER` while HVS scales cleanly to full native resolution) and removes unnecessary VPU clock changes in `bcm2712_hdmi.c`. Live-verified on native `1920×1200@60` (`154 MHz`).
+    - **Enabled stock `mailbox.resource 1.1` in ROM:** Exposes `/emu68/bcm2712-mbox` (`0xF4013880`) via `/aliases/mailbox` so AmigaOS tools requiring `mailbox.resource` work out-of-the-box on Pi 5 / CM5.
     - **Fixed WiFi (`wifipi.device` / `WiFiCTL`) failing after Amiga warm reboot (`Ctrl+LAmiga+RAmiga` / `ColdReboot()`):** Emu68 now power-cycles CYW43455 `WL_ON` (BCM2712 GIO bank 0 bit 28) during the existing 100 ms `/RESET` hold on both reset paths, eliminating `SDHCI_CMD_TIMEOUT (0x00018000)` after warm reboots with zero added boot delay.
-    - **Experimental PowerPC JIT support (Core 3):** Wakes Cortex-A76 CPU 3 via `PSCI_CPU_ON` when `/emu68/enable-ppc` is enabled (`dtoverlay=emu68,ppc_enable` in `config.txt`), exposing Emu68's built-in `powerpc.library` (~2,300 DMIPS Dhrystone 2.1 on CM5 @ 2.4 GHz).
+    - **Experimental PowerPC JIT support (Core 3):** Wakes Cortex-A76 CPU 3 via `PSCI_CPU_ON` when `/emu68/enable-ppc` is enabled (`dtoverlay=emu68,ppc_enable` in `config.txt`), exposing Emu68's built-in `powerpc.library 17.15` (~2,300 DMIPS Dhrystone 2.1 on CM5 @ 2.4 GHz).
   - Added **`sd_card/overlays/emu68.dtbo`** and optional commented `dtoverlay=emu68,ppc_enable` entry in **`sd_card/config.txt`** (`powerpc.library 17.15` is built directly into the Emu68 ROM — no separate file in `LIBS:` needed).
   - Added **`amiga/C/DhryPPC`** — Dhrystone 2.1 benchmark comparing 68k JIT (Core 0) vs. PowerPC JIT (Core 3) with identical state verification (run `Protect C:DhryPPC +e` then `DhryPPC`).
   - Moved **`amiga/Devs/DOSDrivers/NVME0.example`** → **`amiga/Storage/DOSDrivers/NVME0.example`** so extracting the Amiga archive directly to `SYS:` no longer triggers AmigaOS `Mount DEVS:DOSDrivers/~(#?.info)` PFS3 errors on systems without a formatted NVMe SSD.
