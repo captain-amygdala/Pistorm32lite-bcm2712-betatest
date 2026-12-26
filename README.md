@@ -4,11 +4,11 @@ Welcome to the **PiStorm32-lite Raspberry Pi 5 / CM5 (BCM2712)** Beta Test Packa
 
 This repository contains all **live-hardware-verified** binaries and step-by-step instructions to run **Emu68** on a **Raspberry Pi 5** (C0 and D0 stepping) or **Compute Module 5 / CM5 Lite** with **PiStorm32-lite**, including:
 
-- **Emu68 BCM2712 Kernel** (`Emu68-pistorm5.gz`) with built-in PiStorm32-lite FPGA bitstream
-- **VideoCore VII HDMI RTG** (`VideoCore5.card 1.1` — supports Pi 5 C0, Pi 5 D0, and CM5)
+- **Emu68 BCM2712 Kernel** (`Emu68-pistorm5.gz` — `v1.1.0-beta.2` + CM5 Wi-Fi antenna switch & SDCD_N override, built-in PiStorm32-lite FPGA bitstream)
+- **VideoCore VII HDMI RTG** (`VideoCore.card` / `VideoCore5.card 2.0` — unified VC4/VC6/VC7 driver with Mitchell-Netravali scaling & hardware GIC-400 VSync IRQ @ 60 Hz)
 - **VideoCore VII 3D Acceleration** (`ogles3.library` + `ogles2.library` + `v3dglslc3` — OpenGL ES 3.1 / 2.0)
 - **Onboard Gigabit Ethernet** (`rp1eth.device 2.9` — up to ~945 Mbit/s with lwIP/netdev, ~140–270 Mbit/s with Roadshow SANA-II)
-- **Onboard Dual-Band WiFi** (`wifipi.device` + `WiFiCTL` + Broadcom/Cypress firmware — 2.4 GHz & 5 GHz)
+- **Onboard Dual-Band WiFi** (`wifipi.device 0.4` + `WiFiCTL` + Broadcom/Cypress firmware — unified Pi 3/4/5, 2.4 GHz & 5 GHz, `country=` parser, keep-awake fix)
 - **USB 3.0 / 2.0 Host** (`xhci.device 6.4` — onboard RP1 USB ports for Poseidon)
 - **USB-C OTG Host + Glitch-Free USB Audio** (`dwc2usb.device 0.12` — C3-paced split-transaction support for Poseidon)
 - **PCIe NVMe SSD** (`nvme.device 1.7` + `bcmpcie.library 2.6` + `openpci.library 45.13` + `gic400.library 1.10` + `nvmeadm` / `nvmeinfo`)
@@ -69,7 +69,8 @@ Pistorm32lite-bcm2712-betatest/
     │   └── pfs3aio                        PFS3 All-In-One 20.0 filesystem (for NVMe / large disks)
     ├── Libs/
     │   ├── Picasso96/
-    │   │   └── VideoCore5.card            RTG driver v1.2 for Pi 5 (C0/D0) & CM5 (P96 2.x & 3.x)
+    │   │   ├── VideoCore.card             Unified RTG driver v2.0 (VC4/VC6/VC7, GIC-400 VSync IRQ)
+    │   │   └── VideoCore5.card            Drop-in copy of VideoCore.card v2.0 for existing VideoCore5 monitors
     │   ├── bcmpcie.library                BCM2712 PCIe root complex library v2.6 (Gen2 & Gen3)
     │   ├── gic400.library                 BCM2712 interrupt controller library v1.10
     │   ├── openpci.library                OpenPCI compatibility wrapper v45.13
