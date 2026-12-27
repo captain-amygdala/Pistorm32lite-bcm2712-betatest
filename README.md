@@ -10,8 +10,8 @@ This repository contains all **live-hardware-verified** binaries and step-by-ste
 - **Onboard Gigabit Ethernet** (`rp1eth.device 2.9` — up to ~945 Mbit/s with lwIP/netdev, ~140–270 Mbit/s with Roadshow SANA-II)
 - **Onboard Dual-Band WiFi** (`wifipi.device 0.4` + `WiFiCTL` + Broadcom/Cypress firmware — unified Pi 3/4/5, 2.4 GHz & 5 GHz, `country=` parser, keep-awake fix)
 - **USB 3.0 / 2.0 Host** (`xhci.device 6.4` — onboard RP1 USB ports for Poseidon)
-- **USB-C OTG Host + Glitch-Free USB Audio** (`dwc2usb.device 0.12` — C3-paced split-transaction support for Poseidon)
-- **PCIe NVMe SSD** (`nvme.device 1.7` + `bcmpcie.library 2.6` + `openpci.library 45.13` + `gic400.library 1.10` + `nvmeadm` / `nvmeinfo`)
+- **USB-C OTG Host + Glitch-Free USB Audio** (`dwc2usb.device 0.14` — LemaruX v0.14 + BCM2712 GIC-400 IRQ & C3-paced split-transaction support, half CPU load on 1 ms HID devices, 256 KB bulk transfers)
+- **PCIe NVMe SSD** (`nvme.device 1.7` + `bcmpcie.library 2.6` + `openpci.library 45.13` + `gic400.library 1.11` in ROM + `nvmeadm` / `nvmeinfo`)
 - **Pi 5 / CM5 Thermal Fan Control** (`BCM2712Fan 1.0` — automatic PWM temperature ramp)
 
 > **Important:** This is a **beta test** release. Please back up your AmigaOS partitions before installing or upgrading!
